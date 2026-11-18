@@ -6,9 +6,29 @@ Plataforma institucional de BJG México, concebida como la marca madre de la fir
 
 Este repositorio será el punto de trabajo compartido entre **diseño, contenido, desarrollo y producción**, con validación institucional de BJG y dirección creativa de Vector Inside.
 
-> **Estado al 23 de octubre de 2026:** existe un prototipo funcional local en React, TypeScript, Vite y Tailwind CSS. Al preparar este README, el repositorio remoto estaba vacío. Este documento inicia la documentación; no implica que el código, los recursos gráficos o las integraciones descritas ya estén publicados en GitHub.
+> **Estado de entrega · 18 de noviembre de 2026:** el repositorio incluye el código del prototipo, dependencias bloqueadas y documentación de arranque y arquitectura.
 >
 > **Alcance actual:** interfaz demostrativa. El formulario no envía ni almacena datos. El seguimiento no consulta expedientes reales. No existen autenticación, backend ni portal operativo.
+
+## Inicio rápido para desarrollo
+
+Requiere Node.js 22.12 o superior y npm. No necesita `.env`, claves, backend ni base de datos.
+
+```bash
+git clone https://github.com/karlozvx25/BJG-M-xico.git
+cd BJG-M-xico
+npm ci
+npm run dev
+```
+
+Abra la dirección impresa en la terminal, normalmente http://127.0.0.1:5173/.
+
+Para compilar: `npm run build`. Para revisar la compilación: `npm run preview` (normalmente http://127.0.0.1:4173/).
+
+- [Guía de instalación, solución de problemas y despliegue](docs/INSTALACION.md)
+- [Arquitectura actual, componentes y diagramas](docs/ARQUITECTURA.md)
+- [Sistema visual](docs/SISTEMA-VISUAL.md)
+- [Verificaciones y limitaciones](docs/VERIFICACION.md)
 
 ## Contenido
 
@@ -392,7 +412,7 @@ Versiones observadas en el `package-lock.json` del prototipo local. Las restricc
 
 ## 11. Instalación y ejecución
 
-> **Antes de instalar:** estos pasos requieren que el equipo haya subido `package.json`, `package-lock.json`, `src/`, `public/` y los archivos de configuración. Un clon que sólo contenga este README todavía no se puede ejecutar.
+> El código y sus recursos están incluidos. Ejecutar los comandos desde la raíz que contiene `package.json`.
 
 ### A partir del código subido
 
@@ -421,14 +441,16 @@ npm run preview
 
 La vista previa compilada suele utilizar `http://127.0.0.1:4173/`. `vite preview` es una herramienta de revisión, no el servidor productivo propuesto.
 
-### Desde el proyecto local original
+### Desde una copia existente
 
 ```bash
-cd "/Users/carlosvazquezledezma/Documents/VECTOR INSIDE/Pagina web Juridico Guadarrama MX"
+cd BJG-M-xico
+git pull --ff-only
+npm ci
 npm run dev
 ```
 
-Esa ruta pertenece al equipo original; cada colaborador debe usar su propio clon.
+Conservar o confirmar primero cualquier cambio local antes de actualizar.
 
 ### Problemas comunes
 
@@ -443,7 +465,7 @@ Esa ruta pertenece al equipo original; cada colaborador debe usar su propio clon
 
 ## 12. Organización del código
 
-Estructura **existente en el prototipo local**, pendiente de incorporarse al repositorio si todavía contiene únicamente este README:
+Estructura incluida en el repositorio:
 
 ```text
 .
@@ -466,7 +488,8 @@ Estructura **existente en el prototipo local**, pendiente de incorporarse al rep
 └── docs/
     ├── SISTEMA-VISUAL.md
     ├── ARQUITECTURA.md
-    ├── FUENTES-Y-VALIDACION.md
+    ├── CONTENIDO-PENDIENTE.md
+    ├── INSTALACION.md
     └── VERIFICACION.md
 ```
 
@@ -602,8 +625,8 @@ No se han ejecutado una auditoría formal WCAG, Lighthouse ni pruebas automátic
 
 ### Criterios para una entrega a producción
 
-- [ ] Código, lockfile y recursos autorizados incorporados al repositorio.
-- [ ] Instalación reproducible y build aprobado.
+- [x] Código y lockfile incorporados al repositorio; permisos editoriales finales pendientes.
+- [x] Instalación limpia y build verificados el 18 de noviembre de 2026.
 - [ ] Home revisada en móvil, tablet y escritorio.
 - [ ] Teclado, Escape, foco y movimiento reducido comprobados.
 - [ ] Cifras, historia, perfiles, servicios y contacto aprobados por BJG.
@@ -637,7 +660,7 @@ Antes de desplegar: ejecutar build, revisar la versión, publicar en staging, ob
 
 | Fase | Resultado esperado | Condición de cierre |
 | --- | --- | --- |
-| 0 · Incorporación al repositorio | Código y recursos autorizados disponibles | Instalación reproducible desde un clon |
+| 0 · Incorporación al repositorio | Código y documentación incluidos | Instalación limpia y compilación verificadas |
 | 1 · Cierre de identidad | Home y animación aprobadas | Revisión visual y responsive |
 | 2 · Validación institucional | Datos y perfiles definitivos | Evidencias y aprobación de BJG |
 | 3 · Captación real | Solicitudes recibidas por el equipo | Flujo y privacidad probados |
@@ -672,13 +695,14 @@ No se asignan fechas, presupuestos ni responsables nominales sin acuerdo del equ
 
 ## 20. Documentación complementaria y derechos
 
-El prototipo local incluye estos documentos, pendientes de subir junto con el código:
+El repositorio incluye estos documentos:
 
 | Documento | Contenido |
 | --- | --- |
 | `docs/SISTEMA-VISUAL.md` | Identidad, recursos, tokens y movimiento |
 | `docs/ARQUITECTURA.md` | Componentes, interacciones y evolución |
-| `docs/FUENTES-Y-VALIDACION.md` | Trazabilidad y afirmaciones pendientes |
+| `docs/CONTENIDO-PENDIENTE.md` | Afirmaciones y contenido pendientes de aprobación |
+| `docs/INSTALACION.md` | Instalación, ejecución, build y despliegue |
 | `docs/VERIFICACION.md` | Comprobaciones realizadas y límites |
 
 No se enlaza material interno del levantamiento en este README público. Compartirlo con el equipo por los canales autorizados y revisar su contenido antes de incorporarlo al repositorio.
