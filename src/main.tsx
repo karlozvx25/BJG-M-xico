@@ -5,4 +5,8 @@ import '@fontsource-variable/playfair-display/wght.css';
 import '@fontsource-variable/playfair-display/wght-italic.css';
 import '@fontsource-variable/inter/wght.css';
 import './styles.css';
+import './styles/motion.css';
+import './styles/vector.css';
+
+document.documentElement.classList.add('js');
 ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);

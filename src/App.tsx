@@ -1,49 +1,105 @@
-import { useEffect, useRef, useState } from 'react';
-import type { FormEvent, ReactNode } from 'react';
-import { method, needs, cases, articles } from './content';
-const Arrow = () => <span aria-hidden="true">↗</span>;
-const Eyebrow = ({children}:{children:ReactNode}) => <p className="eyebrow">{children}</p>;
-function BrandLogo({className='',monogram=false}:{className?:string;monogram?:boolean}) {
- return <span className={`brand-art ${monogram?'monogram':''} ${className}`} role="img" aria-label={monogram?'Emblema Guadarrama: g dorada y búho':'Bufete Jurídico Guadarrama'}><span className="brand-art-inner"><img className="brand-base" src="/images/logo.png" alt="" width="700" height="306"/><span className="brand-gold"/><img className="brand-owl" src="/images/logo.png" alt="" width="700" height="306"/></span></span>;
-}
-function BrandSignature(){
- const [iteration,setIteration]=useState(0);
- return <section id="legado-en-accion" className="signature-section navy"><div className="signature-stage reveal"><div className="signature-motion" key={iteration}><div className="signature-orbit orbit-one"/><div className="signature-orbit orbit-two"/><div className="signature-axis"/><div className="signature-emblem"><BrandLogo monogram/></div><span className="signature-light"/></div><div className="signature-coordinates"><span>OBSERVAR.</span><span>COMPRENDER.</span><span>ACTUAR.</span></div><button className="signature-replay" onClick={()=>setIteration(i=>i+1)} aria-label="Repetir animación del emblema Guadarrama">↻ <span>REPETIR SECUENCIA</span></button></div><div className="signature-statement reveal"><Eyebrow>EL PESO DE UNA FIRMA · DESDE 1979</Eyebrow><h2>El prestigio<br/>no se declara.<br/><em>Se construye.</em></h2><p>Con cada decisión. Con cada argumento. Con el rigor de quienes saben lo que está en juego.</p><div className="signature-principles"><span>ESTRATEGIA</span><span>PROTECCIÓN</span><span>EJECUCIÓN</span></div><p className="signature-caption">BJG — INTELIGENCIA JURÍDICA EN ACCIÓN</p></div></section>;
-}
-type Modal = {kind:'contact'|'portal'|'legal'|'article'|'profile';index?:number;title?:string}|null;
-function Dialog({children,title,onClose}:{children:ReactNode;title:string;onClose:()=>void}) {
- const ref=useRef<HTMLDialogElement>(null);
- useEffect(()=>{const d=ref.current!; const last=document.activeElement as HTMLElement;d.showModal();const previous=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{d.close();document.body.style.overflow=previous;last?.focus();};},[]);
- return <dialog ref={ref} onCancel={onClose} onClick={e=>{if(e.target===e.currentTarget)onClose();}} aria-labelledby="dialog-title"><div className="dialog-inner"><button className="close" onClick={onClose} aria-label="Cerrar ventana">×</button><Eyebrow>BJG · MÉXICO</Eyebrow><h2 id="dialog-title">{title}</h2>{children}</div></dialog>;
-}
-function Contact({initial}:{initial:string}){
- const [done,setDone]=useState(false);const [name,setName]=useState('');
- function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();setDone(true);}
- return done?<div role="status" className="confirmation"><span className="confirmation-mark">✓</span><h3>Su primer paso está claro, {name}.</h3><p>Esta es una demostración. Sus datos no se han enviado ni almacenado. En la versión final, BJG recibirá la solicitud por el canal que se autorice.</p><button className="button dark" onClick={()=>setDone(false)}>Revisar solicitud <Arrow/></button></div>:<><p>Empecemos por lo esencial. El equipo podrá valorar su situación y definir el siguiente paso.</p><p className="notice">Prototipo: no se envían ni almacenan datos. Utilice información de ejemplo.</p><form onSubmit={submit}><label>Nombre<input required autoComplete="name" maxLength={100} value={name} onChange={e=>setName(e.target.value)} placeholder="Su nombre"/></label><label>Correo electrónico<input type="email" required autoComplete="email" placeholder="nombre@ejemplo.com"/></label><label>Teléfono<input type="tel" required autoComplete="tel" minLength={7} maxLength={25} placeholder="Su número de contacto"/></label><label>¿Qué necesita?<select defaultValue={initial || ''} required><option value="" disabled>Seleccione una opción</option>{needs.map(n=><option key={n.title}>{n.title}</option>)}<option>Necesito orientación</option></select></label><label className="check"><input type="checkbox" required/> Entiendo que es una demostración y que no inicia una relación abogado-cliente.</label><button className="button dark" type="submit">Probar solicitud <Arrow/></button></form></>;
-}
-function Portal(){const [tab,setTab]=useState(0);return <><p className="notice">Vista demostrativa con datos ficticios. No es un portal conectado y no solicita credenciales.</p><div className="portal-tabs">{['Resumen','Documentos','Actividad'].map((t,i)=><button key={t} aria-pressed={tab===i} onClick={()=>setTab(i)}>{t}</button>)}</div><div className="portal-panel" aria-live="polite"><Eyebrow>EXPEDIENTE DEMO-001 · EJEMPLO</Eyebrow>{tab===0?<><h3>Análisis de antecedentes</h3><p>Etapa ilustrativa: revisión colegiada.</p><ol className="status-list"><li>✓ Información inicial recibida</li><li>◉ Revisión de documentos</li><li>○ Definición de próximos pasos</li></ol><p className="small">Próxima acción de ejemplo: completar antecedentes.</p></>:tab===1?<><h3>Documentos de ejemplo</h3><p>Sin archivos reales ni información de clientes.</p><ul className="status-list"><li>Antecedentes · ejemplo de documento recibido</li><li>Acuerdos · ejemplo de documento pendiente</li></ul></>:<><h3>Una ruta visible.</h3><ol className="status-list"><li>01 · Apertura del expediente de demostración</li><li>02 · Asignación de revisión ilustrativa</li><li>03 · Solicitud de información de ejemplo</li></ol></>}</div></>;}
-export default function App(){
- const [menu,setMenu]=useState(false);const [step,setStep]=useState(0);const [need,setNeed]=useState(0);const [modal,setModal]=useState<Modal>(null);const [contactNeed,setContactNeed]=useState('');
- const contact=(value='')=>{setContactNeed(value);setModal({kind:'contact'});setMenu(false);};
- useEffect(()=>{const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('revealed');observer.unobserve(e.target);}}),{threshold:0.08});document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));return()=>observer.disconnect();},[]);
- const close=()=>setModal(null);
- return <><a className="skip" href="#contenido">Saltar al contenido</a><header className="header"><a href="#inicio" className="brand" aria-label="Bufete Jurídico Guadarrama, inicio"><BrandLogo/></a><nav aria-label="Navegación principal" className={menu?'navigation open':'navigation'}><a href="#metodo" onClick={()=>setMenu(false)}>Método BJG</a><a href="#proteger" onClick={()=>setMenu(false)}>Qué protegemos</a><a href="#firma" onClick={()=>setMenu(false)}>La firma</a><a href="#pensamiento" onClick={()=>setMenu(false)}>Pensamiento</a></nav><div className="header-actions"><button className="portal-link" onClick={()=>setModal({kind:'portal'})}><span aria-hidden="true">◈</span> Mi expediente</button><button className="button gold header-cta" onClick={()=>contact()}>Analicemos su caso <Arrow/></button><button className="menu-toggle" aria-label={menu?'Cerrar menú':'Abrir menú'} aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?'×':'☰'}</button></div></header>
- <main id="contenido"><section className="hero" id="inicio"><div className="hero-photo"><img src="/images/team-0.webp" alt="Integrante real del equipo de Bufete Jurídico Guadarrama" fetchPriority="high" width="1067" height="1600"/></div><div className="hero-grid" aria-hidden="true"/><div className="hero-content"><Eyebrow>BUFETE JURÍDICO GUADARRAMA · MÉXICO</Eyebrow><h1>UN CASO COMPLEJO<br/>NECESITA MÁS QUE<br/><em>UNA OPINIÓN.</em></h1><p className="hero-copy">Estrategia, especialización y criterio colegiado para proteger sus decisiones. Distintas perspectivas jurídicas. Una ruta de acción.</p><p className="hero-proof">DESDE 1979 <span/> MÁS DE $1,800 MILLONES MXN GANADOS EN JUICIOS¹</p><div className="hero-buttons"><button className="button gold" onClick={()=>contact()}>Analicemos su caso <Arrow/></button><a className="text-link" href="#metodo">Conozca el Método BJG <span aria-hidden="true">↓</span></a></div></div><div className="photo-caption"><span className="dot"/> EL CRITERIO SE CONSTRUYE EN EQUIPO</div><div className="hero-bottom"><span>INTELIGENCIA JURÍDICA EN ACCIÓN</span><span>ESTRATEGIA <i>·</i> PROTECCIÓN <i>·</i> EJECUCIÓN</span><a href="#perspectiva" aria-label="Explorar la página">EXPLORAR ↓</a></div></section>
- <section className="proof-band" aria-label="Trayectoria y resultados de BJG"><div className="proof-origin"><span className="proof-label">UNA FIRMA CON HISTORIA</span><strong>1979</strong><span>El origen de nuestro legado.</span></div><div className="proof-result"><span className="proof-label">EL PESO DE LOS RESULTADOS</span><strong><span>+</span>$1,800<span className="proof-unit">M</span></strong><h2>Millones de pesos ganados en juicios.¹</h2><p>La trayectoria se construye con hechos. La estrategia empieza con lo que usted necesita proteger.</p></div><a className="proof-link" href="#experiencia">CONOZCA NUESTRA EXPERIENCIA <Arrow/></a><p className="proof-footnote">¹ Más de $1,800 millones MXN: cifra proporcionada por el despacho. Periodo, metodología de acumulación y respaldo documental pendientes de validación. Los resultados previos no garantizan resultados futuros.</p></section>
- <BrandSignature/>
- <section id="perspectiva" className="section light tension"><div className="section-top"><Eyebrow>01 / CAMBIAR LA PERSPECTIVA</Eyebrow><span className="section-note">ANTICIPAR TAMBIÉN ES DEFENDER.</span></div><div className="split reveal"><h2>El derecho no empieza<br/>en el <em>juicio.</em></h2><div><p className="lead">Empieza cuando firma. Cuando invierte. Cuando decide en quién confiar.</p><p>Muchos riesgos toman forma antes de que exista un conflicto. Nuestra mirada comienza ahí: en las decisiones que todavía podemos revisar, ordenar y proteger.</p></div></div><div className="risk-grid reveal">{[['01','Una firma sin contexto.','Un acuerdo puede comprometer más de lo que parece.'],['02','Un patrimonio sin estructura.','Lo que construyó merece decisiones con perspectiva.'],['03','Un conflicto sin estrategia.','Actuar con urgencia también exige detenerse a analizar.']].map(([n,t,d])=><div key={n}><span className="number">{n}</span><h3>{t}</h3><p>{d}</p></div>)}</div></section>
- <section id="metodo" className="section navy method"><div className="section-top"><Eyebrow>02 / EL MÉTODO BJG</Eyebrow><span className="section-note">PENSAR CON RIGOR. ACTUAR CON DIRECCIÓN.</span></div><div className="split reveal"><h2>Más criterio.<br/><em>Mejores decisiones.</em></h2><p className="lead">Una decisión jurídica importante no debería depender de una sola opinión. Nuestro método convierte el trabajo colegiado en una estrategia que usted puede comprender.</p></div><div className="method-nav" role="group" aria-label="Pasos del Método BJG">{method.map((m,i)=><button key={m.title} aria-pressed={step===i} aria-controls="method-content" className={step===i?'active':''} onClick={()=>setStep(i)}><span>0{i+1}</span>{m.title}</button>)}</div><div className="method-progress" aria-hidden="true"><span style={{width:`${(step+1)/6*100}%`}}/></div><div id="method-content" className="method-content" aria-live="polite"><span className="method-number">0{step+1}</span><div><Eyebrow>{method[step].title}</Eyebrow><h3>{method[step].subtitle}</h3><p>{method[step].text}</p><div className="method-output"><span>EL OBJETIVO</span>{method[step].output}</div></div><button className="circle-button" aria-label={step===5?'Volver al primer paso':'Siguiente paso del método'} onClick={()=>setStep((step+1)%6)}>→</button></div></section>
- <section id="proteger" className="section light needs"><div className="section-top"><Eyebrow>03 / SU SITUACIÓN, NUESTRO PUNTO DE PARTIDA</Eyebrow></div><div className="split reveal"><h2>¿Qué necesita<br/><em>proteger?</em></h2><p className="lead">No necesita saber cómo se llama su problema jurídico. Empecemos por lo que importa para usted.</p></div><div className="needs-layout"><div className="needs-nav" role="group" aria-label="Necesidades jurídicas">{needs.map((n,i)=><button key={n.title} aria-pressed={need===i} aria-controls="need-content" onClick={()=>setNeed(i)} className={need===i?'active':''}><span>0{i+1}</span>{n.title}<span aria-hidden="true">↗</span></button>)}</div><div className="needs-detail" id="need-content" aria-live="polite"><Eyebrow>{needs[need].question}</Eyebrow><h3>{needs[need].object}</h3><p>{needs[need].text}</p><ul>{needs[need].topics.map(t=><li key={t}>{t}</li>)}</ul><p className="small">Rutas de orientación; el alcance del servicio se define tras el análisis del asunto.</p><button className="text-link ink" onClick={()=>contact(needs[need].title)}>Hablemos de su situación <Arrow/></button></div></div></section>
- <section className="manifesto charcoal"><Eyebrow>04 / HONESTIDAD RADICAL</Eyebrow><h2 className="reveal">No todo caso<br/>debe <em>litigarse.</em></h2><div className="manifesto-bottom reveal"><p>Y no toda respuesta<br/>es la que espera escuchar.</p><div><p>Decirle cuándo actuar. Cuándo negociar. Cuándo no avanzar. La honestidad consiste en explicar las posibilidades y los límites, incluso cuando la mejor ruta no es un juicio.</p><span className="signature">NUESTRO COMPROMISO: CRITERIO ANTES QUE PROMESAS.</span></div></div></section>
- <section id="experiencia" className="section light experience"><div className="section-top"><Eyebrow>05 / EXPERIENCIA QUE SOSTIENE EL CRITERIO</Eyebrow></div><div className="split reveal"><h2>Cada asunto exige<br/>su propia <em>ruta.</em></h2><p>Así contaremos la experiencia de BJG: qué estaba en juego, qué se analizó y por qué se decidió actuar. Sin revelar lo que debe permanecer confidencial.</p></div><p className="notice">Estructuras narrativas de muestra. Casos, resultados y autorización de publicación pendientes de validación.</p><div className="case-grid">{cases.map((c,i)=><article key={c.title} className="case-card reveal"><div className="case-head"><span>0{i+1}</span><span aria-hidden="true">↗</span></div><Eyebrow>{c.category}</Eyebrow><h3>{c.title}</h3><p><strong>Problema</strong>{c.problem}</p><p><strong>Riesgo</strong>{c.risk}</p><details><summary>Explorar estrategia y resultado <span aria-hidden="true">+</span></summary><p><strong>Estrategia</strong>{c.strategy}</p><p><strong>Resultado</strong>{c.result}</p></details></article>)}</div></section>
- <section id="firma" className="section light team"><div className="section-top"><Eyebrow>06 / LA FUERZA DEL TRABAJO COLEGIADO</Eyebrow><span className="section-note">PERSONAS REALES. CRITERIO COMPARTIDO.</span></div><div className="split reveal"><h2>Una firma.<br/><em>Distintas miradas.</em></h2><div><p className="lead">El conocimiento se especializa. La estrategia se construye en equipo.</p><p>Cada asunto requiere las preguntas y las perspectivas adecuadas. Aquí conocerá a las personas que aportan ese criterio.</p></div></div><div className="team-grid">{[3,0,2].map((photo,i)=><article className="person reveal" key={photo}><button className="person-image" onClick={()=>setModal({kind:'profile',index:i})} aria-label={`Ver perfil pendiente ${i+1}`}><img src={`/images/team-${photo}.webp`} alt={`Retrato real de integrante BJG; identidad por confirmar, perfil ${i+1}`} loading="lazy" width="800" height="1000"/><span>CONOCER PERFIL <Arrow/></span></button><h3>[Nombre del especialista]</h3><p>[Cargo y área por confirmar]</p></article>)}</div><p className="small">Fotografías del levantamiento de BJG. Nombres, cargos, formación, cédulas y autorización editorial por confirmar.</p></section>
- <section className="section navy legacy"><div className="legacy-intro reveal"><div><Eyebrow>07 / EL LEGADO GUADARRAMA</Eyebrow><span className="year">1979<span>DESDE</span></span></div><div><h2>Una trayectoria que pesa.<br/><em>Un legado que responde.</em></h2><p>Desde 1979, la historia de Guadarrama une generaciones, formación y criterio. Una firma que evoluciona sin perder su brújula: lealtad, confianza y honestidad.</p><p className="small">Historia basada en el sitio institucional; hitos sujetos a confirmación documental.</p></div></div><div className="timeline reveal">{[['1979','El origen','Fundación por la familia Guadarrama Torres.'],['1994','La mirada académica','La trayectoria de la firma incorpora la academia.'],['1999','La continuidad','Incorporación de una segunda generación de abogados.']].map(([y,t,d])=><div key={y}><span>{y}</span><h3>{t}</h3><p>{d}</p></div>)}</div></section>
- <section className="section light authority"><Eyebrow>08 / RIGOR QUE SE CULTIVA</Eyebrow><div className="split reveal"><h2>La experiencia importa.<br/>La preparación <em>también.</em></h2><div><p className="lead">El criterio necesita estudio, especialización y actualización constante.</p><p>El legado académico de BJG será presentado con perfiles, formación y evidencias verificables de sus especialistas.</p><div className="credential"><span>POR VERIFICAR</span><h3>Posgrado como estándar.</h3><p>El sitio actual lo presenta como requisito desde 1986. Su vigencia y alcance en el equipo actual están pendientes de confirmación.</p></div></div></div></section>
- <section id="seguimiento" className="section follow"><div className="follow-copy reveal"><Eyebrow>09 / TECNOLOGÍA CON PROPÓSITO</Eyebrow><h2>La claridad<br/>necesita<br/><em>seguimiento.</em></h2><p>Conocer el estado de un asunto, los documentos pendientes y el próximo paso ayuda a tomar decisiones con perspectiva.</p><button className="text-link ink" onClick={()=>setModal({kind:'portal'})}>Explorar seguimiento de expedientes <Arrow/></button><p className="small">Experiencia propuesta. Integración y funciones del portal real por confirmar.</p></div><div className="dashboard reveal"><div className="dashboard-top"><span>BJG / SEGUIMIENTO</span><span className="demo-tag">DEMO</span></div><div className="dashboard-body"><Eyebrow>EXPEDIENTE ILUSTRATIVO · DEMO-001</Eyebrow><h3>Cada paso, en contexto.</h3><div className="dashboard-status"><span className="dot"/> En análisis colegiado</div><div className="dashboard-line"><span/></div><div className="dashboard-stages"><span>Entender</span><span>Analizar</span><span>Contrastar</span></div><div className="dashboard-next"><span>PRÓXIMO MOVIMIENTO</span><p>Revisar antecedentes<br/>y definir alternativas.</p><span aria-hidden="true">↗</span></div><p className="small">Sin datos reales de clientes.</p></div></div></section>
- <section id="pensamiento" className="section light thinking"><div className="section-top"><Eyebrow>10 / PENSAMIENTO BJG</Eyebrow><span className="section-note">IDEAS PARA DECIDIR CON PERSPECTIVA.</span></div><h2 className="reveal">El criterio también<br/>se <em>comparte.</em></h2><div className="articles">{articles.map((a,i)=><button className="article reveal" key={a.title} onClick={()=>setModal({kind:'article',index:i})}><span className="article-index">0{i+1}</span><div><Eyebrow>{a.category} · PROPUESTA EDITORIAL</Eyebrow><h3>{a.title}</h3><p>{a.lead}</p></div><Arrow/></button>)}</div></section>
- <section id="contacto" className="final-cta navy"><Eyebrow>ESTRATEGIA · PROTECCIÓN · EJECUCIÓN</Eyebrow><h2 className="reveal">El siguiente<br/>movimiento <em>importa.</em></h2><div className="final-cta-bottom"><p>Antes de decidir, construyamos perspectiva.<br/>Conversemos sobre lo que necesita proteger.</p><button className="button gold" onClick={()=>contact()}>Analicemos su caso <Arrow/></button></div></section></main>
- <footer className="footer charcoal"><div className="footer-main"><div><BrandLogo className="footer-logo"/><p>Inteligencia Jurídica en Acción.</p></div><div><Eyebrow>LA FIRMA</Eyebrow><a href="#metodo">Método BJG</a><a href="#firma">Nuestro equipo</a><a href="#pensamiento">Pensamiento BJG</a></div><div><Eyebrow>CONVERSEMOS</Eyebrow><button onClick={()=>contact()}>Analicemos su caso ↗</button><button onClick={()=>setModal({kind:'portal'})}>Mi expediente ↗</button><span className="small">[Contacto y domicilio por validar]</span></div><div><Eyebrow>UNA MISMA FIRMA</Eyebrow><a href="https://juridicoguadarrama.us/" target="_blank" rel="noreferrer">BJG USA ↗</a><p className="small">Servicios jurídicos en México para quienes viven en Estados Unidos.</p></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} BJG MÉXICO · PROTOTIPO</span><div>{['Aviso de privacidad','Términos de uso','Aviso legal'].map(title=><button key={title} onClick={()=>setModal({kind:'legal',title})}>{title}</button>)}</div><span>DISEÑO POR VECTOR INSIDE</span></div><p className="legal-note">Prototipo para revisión. El contenido no constituye asesoría jurídica ni garantiza resultados. No se reciben solicitudes ni documentos a través de esta demostración.</p></footer>
- <button className="mobile-contact button gold" onClick={()=>contact()}>Analicemos su caso <Arrow/></button>
- {modal&&<Dialog onClose={close} title={modal.kind==='contact'?'Analicemos su caso.':modal.kind==='portal'?'Su asunto, con perspectiva.':modal.kind==='article'?articles[modal.index!].title:modal.kind==='profile'?'El criterio tiene rostro.':modal.title!}>{modal.kind==='contact'?<Contact initial={contactNeed}/>:modal.kind==='portal'?<Portal/>:modal.kind==='article'?<><Eyebrow>BORRADOR EDITORIAL · AUTOR Y FECHA POR CONFIRMAR</Eyebrow><p className="lead">{articles[modal.index!].lead}</p>{articles[modal.index!].body.map(p=><p key={p}>{p}</p>)}<button className="text-link ink" onClick={()=>contact()}>Conversemos <Arrow/></button></>:modal.kind==='profile'?<div className="profile"><img src={`/images/team-${[3,0,2][modal.index!]}.webp`} alt="Integrante del equipo BJG, identidad por confirmar"/><h3>[Nombre por confirmar]</h3><p>[Especialidad, cargo y semblanza aprobada]</p><p className="notice">Fotografía real del Drive de BJG. Pendientes de incorporar: nombre, formación verificable, cédula profesional, trayectoria y autorización de publicación. No se han asignado credenciales a la persona retratada.</p></div>:<><p className="notice">Documento pendiente de revisión y aprobación jurídica. Este texto explica únicamente el funcionamiento del prototipo.</p>{modal.title==='Aviso de privacidad'?<><p>Este prototipo no envía ni almacena información del formulario. No utiliza analítica, cookies de seguimiento ni servicios de captación.</p><p>[Incorporar responsable del tratamiento, domicilio, finalidades, mecanismos de derechos y aviso integral autorizado antes de activar cualquier captación.]</p></>:modal.title==='Términos de uso'?<><p>La navegación, las solicitudes y el seguimiento son demostraciones locales. El formulario no agenda consultas ni transmite información.</p><p>[Incorporar términos aprobados y condiciones de contratación de la firma antes de publicar.]</p></>:<><p>El contenido es informativo y conceptual. No constituye asesoría jurídica, oferta de representación ni garantía de resultados. Una relación profesional requiere valoración y acuerdo con la firma.</p><p>[Validar denominación legal, identificación profesional, jurisdicción y texto definitivo con BJG.]</p></>}</>}</Dialog>}
- </>;
+import { useState } from 'react';
+import { articles } from './content';
+import { useReveal } from './motion/useReveal';
+import { Arrow, Eyebrow } from './components/ui';
+import { Dialog } from './components/Dialog';
+import { Contact } from './components/Contact';
+import { Portal } from './components/Portal';
+import { Header } from './components/Header';
+import { Hero } from './components/Hero';
+import { ProofBand } from './components/ProofBand';
+import { BrandSignature } from './components/BrandSignature';
+import { Perspective } from './components/Perspective';
+import { Method } from './components/Method';
+import { Needs } from './components/Needs';
+import { Manifesto } from './components/Manifesto';
+import { Experience } from './components/Experience';
+import { Team } from './components/Team';
+import { Legacy } from './components/Legacy';
+import { Authority } from './components/Authority';
+import { Follow } from './components/Follow';
+import { Thinking } from './components/Thinking';
+import { FinalCta } from './components/FinalCta';
+import { Footer } from './components/Footer';
+
+type Modal = { kind: 'contact' | 'portal' | 'legal' | 'article' | 'profile'; index?: number; title?: string } | null;
+
+export default function App() {
+  useReveal();
+  const [modal, setModal] = useState<Modal>(null);
+  const [contactNeed, setContactNeed] = useState('');
+
+  const contact = (value = '') => {
+    setContactNeed(value);
+    setModal({ kind: 'contact' });
+  };
+  const close = () => setModal(null);
+
+  return (
+    <>
+      <a className="skip" href="#contenido">Saltar al contenido</a>
+      <Header onContact={contact} onPortal={() => setModal({ kind: 'portal' })} />
+      <main id="contenido">
+        <Hero onContact={contact} />
+        <ProofBand />
+        <BrandSignature />
+        <Perspective />
+        <Method />
+        <Needs onContact={(v) => contact(v)} />
+        <Manifesto />
+        <Experience />
+        <Team onProfile={(i) => setModal({ kind: 'profile', index: i })} />
+        <Legacy />
+        <Authority />
+        <Follow onPortal={() => setModal({ kind: 'portal' })} />
+        <Thinking onArticle={(i) => setModal({ kind: 'article', index: i })} />
+        <FinalCta onContact={contact} />
+      </main>
+      <Footer onContact={contact} onPortal={() => setModal({ kind: 'portal' })} onLegal={(title) => setModal({ kind: 'legal', title })} />
+      <button className="mobile-contact button gold" onClick={() => contact()}>Analicemos su caso <Arrow /></button>
+      {modal && (
+        <Dialog onClose={close} title={modal.kind === 'contact' ? 'Analicemos su caso.' : modal.kind === 'portal' ? 'Su asunto, con perspectiva.' : modal.kind === 'article' ? articles[modal.index!].title : modal.kind === 'profile' ? 'El criterio tiene rostro.' : modal.title!}>
+          {modal.kind === 'contact' ? (
+            <Contact initial={contactNeed} />
+          ) : modal.kind === 'portal' ? (
+            <Portal />
+          ) : modal.kind === 'article' ? (
+            <>
+              <Eyebrow>BORRADOR EDITORIAL · AUTOR Y FECHA POR CONFIRMAR</Eyebrow>
+              <p className="lead">{articles[modal.index!].lead}</p>
+              {articles[modal.index!].body.map(p => <p key={p}>{p}</p>)}
+              <button className="text-link ink" onClick={() => contact()}>Conversemos <Arrow /></button>
+            </>
+          ) : modal.kind === 'profile' ? (
+            <div className="profile">
+              <img src={`/images/team-${[3, 0, 2][modal.index!]}.webp`} alt="Integrante del equipo BJG, identidad por confirmar" />
+              <h3>[Nombre por confirmar]</h3>
+              <p>[Especialidad, cargo y semblanza aprobada]</p>
+              <p className="notice">Fotografía real del Drive de BJG. Pendientes de incorporar: nombre, formación verificable, cédula profesional, trayectoria y autorización de publicación. No se han asignado credenciales a la persona retratada.</p>
+            </div>
+          ) : (
+            <>
+              <p className="notice">Documento pendiente de revisión y aprobación jurídica. Este texto explica únicamente el funcionamiento del prototipo.</p>
+              {modal.title === 'Aviso de privacidad' ? (
+                <>
+                  <p>Este prototipo no envía ni almacena información del formulario. No utiliza analítica, cookies de seguimiento ni servicios de captación.</p>
+                  <p>[Incorporar responsable del tratamiento, domicilio, finalidades, mecanismos de derechos y aviso integral autorizado antes de activar cualquier captación.]</p>
+                </>
+              ) : modal.title === 'Términos de uso' ? (
+                <>
+                  <p>La navegación, las solicitudes y el seguimiento son demostraciones locales. El formulario no agenda consultas ni transmite información.</p>
+                  <p>[Incorporar términos aprobados y condiciones de contratación de la firma antes de publicar.]</p>
+                </>
+              ) : (
+                <>
+                  <p>El contenido es informativo y conceptual. No constituye asesoría jurídica, oferta de representación ni garantía de resultados. Una relación profesional requiere valoración y acuerdo con la firma.</p>
+                  <p>[Validar denominación legal, identificación profesional, jurisdicción y texto definitivo con BJG.]</p>
+                </>
+              )}
+            </>
+          )}
+        </Dialog>
+      )}
+    </>
+  );
 }
