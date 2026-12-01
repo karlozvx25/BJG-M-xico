@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { articles } from './content';
 import { useReveal } from './motion/useReveal';
+import { Intro, shouldShowIntro } from './components/Intro';
 import { Arrow, Eyebrow } from './components/ui';
 import { Dialog } from './components/Dialog';
 import { Contact } from './components/Contact';
@@ -25,6 +26,10 @@ import { Footer } from './components/Footer';
 type Modal = { kind: 'contact' | 'portal' | 'legal' | 'article' | 'profile'; index?: number; title?: string } | null;
 
 export default function App() {
+  const [introInitial] = useState(shouldShowIntro);
+  const [introOn, setIntroOn] = useState(introInitial);
+  const endIntro = useCallback(() => setIntroOn(false), []);
+
   useReveal();
   const [modal, setModal] = useState<Modal>(null);
   const [contactNeed, setContactNeed] = useState('');
@@ -38,9 +43,10 @@ export default function App() {
   return (
     <>
       <a className="skip" href="#contenido">Saltar al contenido</a>
+      {introOn && <Intro onDone={endIntro} />}
       <Header onContact={contact} onPortal={() => setModal({ kind: 'portal' })} />
       <main id="contenido">
-        <Hero onContact={contact} />
+        <Hero onContact={contact} introDelay={introInitial ? 1300 : 150} />
         <ProofBand />
         <BrandSignature />
         <Perspective />

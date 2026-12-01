@@ -1,11 +1,19 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BrandLogo } from './BrandLogo';
 import { Arrow } from './ui';
 
 export function Header({ onContact, onPortal }: { onContact: () => void; onPortal: () => void }) {
   const [menu, setMenu] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   return (
-    <header className="header">
+    <header className={`header${scrolled ? ' is-scrolled' : ''}`}>
       <a href="#inicio" className="brand" aria-label="Bufete Jurídico Guadarrama, inicio"><BrandLogo /></a>
       <nav aria-label="Navegación principal" className={menu ? 'navigation open' : 'navigation'}>
         <a href="#metodo" onClick={() => setMenu(false)}>Método BJG</a>

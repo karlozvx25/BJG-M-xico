@@ -1,1 +1,105 @@
 /* Estilos agregados por Vector Inside. Cada fase agrega su bloque al final, con su encabezado. */
+
+
+/* === Fase 1: luz de muro === */
+@property --p {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 100%;
+}
+.lightwall {
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 var(--p), transparent calc(var(--p) + 15%));
+  mask-image: linear-gradient(90deg, #000 0%, #000 var(--p), transparent calc(var(--p) + 15%));
+}
+html.js .lightwall:not(.is-on) { --p: -15%; }
+.lightwall.is-on {
+  animation: lightwall var(--motion-cinematic) var(--ease-enter) both;
+  animation-delay: calc(var(--i, 0) * 150ms);
+}
+@keyframes lightwall {
+  from { --p: -15%; text-shadow: 0 0 24px rgba(200, 161, 101, .35); }
+  to   { --p: 100%; text-shadow: 0 0 0 rgba(200, 161, 101, 0); }
+}
+@supports not (mask-image: linear-gradient(#000, #000)) {
+  html.js .lightwall:not(.is-on) { opacity: 0; }
+  .lightwall.is-on { opacity: 1; transition: opacity var(--motion-section) var(--ease-enter); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.js .lightwall:not(.is-on), .lightwall, .lightwall.is-on { --p: 100%; animation: none; opacity: 1; }
+}
+
+
+/* === Fase 1: entrada === */
+.intro {
+  position: fixed; inset: 0; z-index: 200;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+  background: var(--navy); pointer-events: none;
+  transition: opacity 400ms var(--ease-ui);
+}
+.intro.is-leaving { opacity: 0; }
+.intro-medal {
+  width: 96px; height: 96px; border-radius: 50%; overflow: hidden;
+  border: 1px solid var(--gold); box-shadow: 0 0 32px rgba(200, 161, 101, .3);
+}
+.intro-medal img { width: 100%; height: 100%; object-fit: cover; }
+.intro-bar { width: 160px; height: 1px; background: rgba(255, 255, 255, .15); overflow: hidden; }
+.intro-bar span {
+  display: block; height: 100%; background: var(--gold);
+  transform-origin: left; animation: intro-bar 1200ms var(--ease-enter) both;
+}
+@keyframes intro-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.intro .intro-label {
+  font-family: 'Inter Variable', Arial, Helvetica, sans-serif;
+  font-size: 9px; line-height: 1.6; letter-spacing: .22em; color: #c9b89b; margin: 0;
+}
+
+
+/* === Fase 1: hero === */
+.hero-title .hero-line { display: block; }
+.hero-content { width: min(58%, 760px); }
+.hero-photo { left: 0; right: 0; width: 100%; }
+.hero-photo picture { display: block; width: 100%; height: 100%; }
+.hero-photo img { object-position: 70% 30%; filter: saturate(.8) brightness(.8); }
+.hero-photo::after {
+  background:
+    linear-gradient(90deg, rgba(11, 23, 32, .94) 0%, rgba(11, 23, 32, .72) 38%, rgba(11, 23, 32, .22) 72%, rgba(11, 23, 32, .12) 100%),
+    linear-gradient(0deg, var(--navy) 0%, transparent 35%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-photo img { animation: hero-photo-in 1200ms var(--ease-enter) both; }
+}
+@keyframes hero-photo-in {
+  from { opacity: 0; transform: scale(1.06); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@media (max-width: 900px) {
+  .hero-content { width: 95%; }
+  .hero-photo { width: 100%; }
+}
+@media (max-width: 640px) {
+  .hero-content { width: 100%; }
+  .hero-photo { top: auto; bottom: 0; width: 100%; height: 52%; opacity: 1; }
+  .hero-photo img { object-position: 50% 20%; }
+  .hero-photo::after {
+    background:
+      linear-gradient(180deg, var(--navy) 0%, rgba(11, 23, 32, .35) 30%, rgba(11, 23, 32, .25) 70%, var(--navy) 100%);
+  }
+}
+
+
+/* === Fase 1: header === */
+.header { transition: height var(--motion-ui) var(--ease-ui), background-color var(--motion-ui) var(--ease-ui); }
+.header.is-scrolled {
+  height: 72px;
+  background: rgba(244, 241, 233, .88);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+@media (max-width: 900px) {
+  .header.is-scrolled { height: 64px; }
+  .header.is-scrolled .navigation { top: 63px; }
+}
+@media (max-width: 640px) {
+  .header.is-scrolled { height: 60px; }
+  .header.is-scrolled .navigation { top: 59px; }
+}
