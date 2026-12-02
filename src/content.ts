@@ -22,3 +22,9 @@ export const articles = [
  {category:'PROTECCIÓN',title:'El valor de anticiparse al conflicto.',lead:'Mirar los riesgos cuando todavía hay espacio para decidir.',body:['La prevención empieza con una conversación sobre lo que importa proteger y sobre las decisiones que están por tomarse.','Este espacio desarrollará una reflexión aprobada por los especialistas de BJG. No contiene recomendaciones para un caso concreto; autoría y fecha pendientes de validación.']},
  {category:'CRITERIO COLEGIADO',title:'Una buena estrategia acepta preguntas.',lead:'Por qué contrastar perspectivas forma parte del rigor.',body:['Revisar una idea desde varias perspectivas permite identificar supuestos y discutir alternativas. El trabajo colegiado convierte ese intercambio en parte del método.','Borrador conceptual para la sección Pensamiento BJG. Se incorporarán autor, credenciales y contenido aprobado por la firma.']}
 ];
+export const specialists = [
+ {id:'specialist-1', image:'/images/specialist-1.webp', width:1000, height:1500, pos:'52% 24%', alt:'Retrato de integrante del equipo BJG; identidad por confirmar, perfil 1'},
+ {id:'specialist-2', image:'/images/specialist-2.webp', width:1400, height:934, pos:'72% 65%', alt:'Retrato de integrante del equipo BJG en escritorio; identidad por confirmar, perfil 2'},
+ {id:'specialist-3', image:'/images/specialist-3.webp', width:1400, height:934, pos:'50% 22%', alt:'Retrato de integrante del equipo BJG en escritorio; identidad por confirmar, perfil 3'},
+ {id:'specialist-4', image:'/images/specialist-4.webp', width:1264, height:843, pos:'52% 22%', alt:'Retrato de integrante del equipo BJG en escritorio; identidad por confirmar, perfil 4'}
+];
